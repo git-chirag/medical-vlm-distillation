@@ -1,0 +1,2 @@
+model,cosine to teacher emb (mean),score corr (seen),score corr (held-out)
+A: embedding,0.978,0.958,0.953
