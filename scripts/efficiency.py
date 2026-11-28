@@ -37,7 +37,7 @@ def latency_ms(model: nn.Module, device: str, batch: int, reps: int) -> float:
 
 def main() -> None:
     teacher = load_teacher(device="cpu").visual
-    models = {"Teacher image encoder (ViT-B/32)": teacher}
+    models: dict[str, nn.Module] = {"Teacher image encoder (ViT-B/32)": teacher}
     models |= {f"Student ({ARCH_NAMES[a]} + 512-d proj)": make_student(512, a) for a in ARCHS}
     rows = []
     for name, m in models.items():

@@ -15,7 +15,7 @@ import torch.nn.functional as F
 from torch.utils.data import DataLoader
 
 from medical_vlm_distillation.data import CXR, FINDINGS, IMAGES_NPY, ROOT, load_splits, normalize
-from medical_vlm_distillation.device import DEVICE, PIN_MEMORY, empty_cache
+from medical_vlm_distillation.device import DEVICE, PIN_MEMORY, WORKERS, empty_cache
 from medical_vlm_distillation.evaluate import auroc_table
 from medical_vlm_distillation.student import ARCHS, DEFAULT_ARCH, embedding_loss, make_student, score_loss
 from medical_vlm_distillation.teacher import HELD_OUT, load_cache, prompt_probs
@@ -41,7 +41,7 @@ def seen_mask() -> torch.Tensor:
 def predict(model: torch.nn.Module, rows: np.ndarray, store: Path = IMAGES_NPY, batch: int = 512) -> torch.Tensor:
     """Raw head outputs (logits or embeddings), float32, in the order of `rows`."""
     model.eval()
-    loader = DataLoader(CXR(rows, store), batch_size=batch, num_workers=8, pin_memory=PIN_MEMORY)
+    loader = DataLoader(CXR(rows, store), batch_size=batch, num_workers=WORKERS, pin_memory=PIN_MEMORY)
     out = []
     for x, _ in loader:
         with torch.autocast(DEVICE, dtype=torch.bfloat16):
@@ -102,7 +102,7 @@ def train(
         batch_size=batch,
         shuffle=True,
         drop_last=len(train_rows) > batch,
-        num_workers=8,
+        num_workers=WORKERS,
         pin_memory=PIN_MEMORY,
         persistent_workers=True,
         generator=gen,
@@ -167,7 +167,8 @@ def train(
             torch.save(model.state_dict(), out / "best.pt")
 
     torch.save(model.state_dict(), out / "final.pt")
-    preds = {s: predict(model, r) for s, r in (("val", val_rows), ("test", test_rows)) if not limit or s == "val"}
+    splits_out = (("val", val_rows), ("test", test_rows))
+    preds: dict[str, torch.Tensor | dict] = {s: predict(model, r) for s, r in splits_out if not limit or s == "val"}
     if best_epoch >= 0:
         model.load_state_dict(torch.load(out / "best.pt", map_location=DEVICE, weights_only=True))
         preds["best"] = {"epoch": best_epoch, "val_auroc": best_score, "test": predict(model, test_rows)}

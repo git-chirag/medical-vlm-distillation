@@ -6,7 +6,7 @@ import torch
 from torch.utils.data import DataLoader
 
 from medical_vlm_distillation.data import CXR, FINDINGS, load_splits
-from medical_vlm_distillation.device import DEVICE, PIN_MEMORY
+from medical_vlm_distillation.device import DEVICE, PIN_MEMORY, WORKERS
 from medical_vlm_distillation.evaluate import auroc_table
 from medical_vlm_distillation.teacher import (
     CACHE,
@@ -22,7 +22,7 @@ from medical_vlm_distillation.teacher import (
 def main() -> None:
     splits = load_splits()
     model = load_teacher()
-    loader = DataLoader(CXR(np.arange(len(splits))), batch_size=256, num_workers=8, pin_memory=PIN_MEMORY)
+    loader = DataLoader(CXR(np.arange(len(splits))), batch_size=256, num_workers=WORKERS, pin_memory=PIN_MEMORY)
     emb = torch.empty(len(splits), 512, dtype=torch.float16)
     for i, (x, rows) in enumerate(loader):
         emb[rows] = encode_images(model, x.to(DEVICE, non_blocking=True)).half().cpu()

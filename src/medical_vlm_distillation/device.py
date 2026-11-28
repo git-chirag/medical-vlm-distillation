@@ -16,6 +16,7 @@ def _pick() -> str:
 
 
 DEVICE = _pick()
+WORKERS = int(os.environ.get("WORKERS", 8))  # DataLoader processes; lower it to save RAM and CPU
 PIN_MEMORY = DEVICE == "cuda"  # pinned memory only helps host->CUDA copies; MPS warns and ignores it
 
 
