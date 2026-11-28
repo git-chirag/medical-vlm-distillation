@@ -25,9 +25,13 @@ def main() -> None:
     cols = {"all 14": list(range(14)), "seen": seen, "held-out": held}
     rows = []
     for m in runs[0]["point"]:
-        vals = {k: [np.mean(np.array(r["point"][m])[idx]) for r in runs] for k, idx in cols.items()}
-        vals["IU-Xray"] = [np.mean(r["point_iu"][m]) for r in runs]
-        rows.append({"model": m, **{k: f"{np.mean(v):.3f} +- {np.std(v):.3f}" for k, v in vals.items()}})
+        have = [r for r in runs if m in r["point"]]  # e.g. the best-val-epoch row exists only for retrained runs
+        vals = {k: [np.mean(np.array(r["point"][m])[idx]) for r in have] for k, idx in cols.items()}
+        vals["IU-Xray"] = [np.mean(r["point_iu"][m]) for r in have]
+        ret = [r["retrieval_iu"][m]["R@10"] for r in have if m in r.get("retrieval_iu", {})]
+        vals["IU R@10"] = ret if len(ret) == len(have) else []
+        row = {k: f"{np.mean(v):.3f} +- {np.std(v):.3f}" if v else "n/a" for k, v in vals.items()}
+        rows.append({"model": m, **row, "seeds": len(have)})
     t = pd.DataFrame(rows)
     t.to_csv(RES / f"seeds{tag}.csv", index=False)
     print(f"{len(runs)} seeds\n")

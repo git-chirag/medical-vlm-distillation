@@ -47,6 +47,16 @@ def text_bank(model: CLIP, device: str = DEVICE) -> torch.Tensor:
     return emb.view(len(TEMPLATES), len(FINDINGS), 2, -1)
 
 
+@torch.no_grad()
+def encode_texts(model: CLIP, texts: list[str], batch: int = 256, device: str = DEVICE) -> torch.Tensor:
+    """Free text -> L2-normalized (N,512) on CPU. Texts longer than 77 tokens are truncated."""
+    out = []
+    for i in range(0, len(texts), batch):
+        tokens = open_clip.tokenize(texts[i : i + batch], context_length=77).to(device)
+        out.append(F.normalize(model.encode_text(tokens).float(), dim=-1).cpu())
+    return torch.cat(out)
+
+
 def prompt_logits(emb: torch.Tensor, bank: torch.Tensor) -> torch.Tensor:
     """Cosine similarity of (B,512) embeddings with the bank -> (B,templates,findings,2)."""
     return torch.einsum("bd,tfkd->btfk", F.normalize(emb.float(), dim=-1), bank)

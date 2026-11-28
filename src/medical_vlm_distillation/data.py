@@ -16,6 +16,7 @@ IMAGES_NPY = DATA / "nih_224.npy"
 SPLITS_CSV = DATA / "splits.csv"
 IU_NPY = DATA / "iu_224.npy"
 IU_CSV = DATA / "iu_labels.csv"
+IU_REPORTS = DATA / "raw" / "iu" / "indiana_reports.csv"
 
 # NIH label names (column order everywhere) and the words used in prompts.
 FINDINGS = [
@@ -123,6 +124,15 @@ def load_splits() -> pd.DataFrame:
     df = pd.read_csv(SPLITS_CSV)
     assert_patient_disjoint(df)
     return df
+
+
+def iu_report_text() -> pd.Series:
+    """IU-Xray report text per report uid (= the `patient` column of iu_labels.csv): impression, then findings,
+    with the "XXXX" de-identification tokens and extra whitespace removed. Impression goes first because
+    CheXzero was trained on impressions and the text encoder truncates at 77 tokens."""
+    r = pd.read_csv(IU_REPORTS).set_index("uid")
+    text = r["impression"].fillna("") + " " + r["findings"].fillna("")
+    return text.str.replace(r"X{2,}", "", regex=True).str.replace(r"\s+", " ", regex=True).str.strip()
 
 
 def open_images(path: Path = IMAGES_NPY) -> np.ndarray:

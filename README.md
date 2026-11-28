@@ -23,8 +23,9 @@ Macro AUROC (0.5 is chance), mean over 3 training seeds. Confidence intervals, p
 - **Score matching keeps only the findings it trained on.** It falls to 0.557 on the held-out ones.
 - **Adding score matching to embedding matching changes little**: at most 0.004.
 - **The supervised model is better on NIH and worse on IU-Xray.** It uses the NIH labels; the distilled students never do.
+- **Embedding matching also keeps free-text retrieval.** Matching IU-Xray images to their own reports, A is level with the teacher (R@10 0.045 vs 0.043), while B falls almost to chance (0.007, chance 0.003). The supervised model has no text space, so it cannot do this at all. Seed 0 only; see RESULTS.md section 11.
 
-Limits: one teacher checkpoint, one student architecture, and NIH labels mined from reports by text processing. The supervised baseline overfits after about 3 epochs and no checkpoint selection is used, so it is somewhat understated.
+Limits: one teacher checkpoint, one student architecture, and NIH labels mined from reports by text processing. The supervised baseline overfits after about 3 epochs. The table above reports its last epoch; an early-stopped row (best NIH val epoch) is added by the evaluation, see RESULTS.md section 12.
 
 This is a research project. It is not for clinical use.
 
@@ -78,12 +79,18 @@ uv run python scripts/cache_teacher.py
 # 5. Overfit check (any arm): 256 training images, 30 epochs, loss should go to ~0.
 uv run python -m medical_vlm_distillation.train A --epochs 30 --limit 256 --name overfit_A
 
-# 6. Full runs: 4 arms x seeds 0-2, 5 epochs each (~6 min per run). Logs in runs/<arm>_s<seed>/train.log.
+# 6. Full runs: 4 arms x seeds 0-2, 5 epochs each (~6 min per run on the laptop GPU, ~2 h on Apple Silicon).
+#    Logs in runs/<arm>_s<seed>/train.log. Every run keeps its last epoch (final.pt); supervised runs also keep
+#    their best NIH val epoch (best.pt). Finished runs are skipped, except supervised runs made before best.pt
+#    existed, which are retrained.
 #    Long-schedule ablation (30 epochs, seed 0): EPOCHS=30 SEEDS=0 scripts/run_all.sh, then evaluate.py --tag _e30
 mkdir -p runs && nohup scripts/run_all.sh > runs/run_all.log 2>&1 &
 
-# 7. Tables (NIH test with patient-level bootstrap CIs, held-out, paraphrases, IU-Xray, agreement) -> results/
+# 7. Tables (NIH test with patient-level bootstrap CIs, held-out, paraphrases, IU-Xray AUROC, IU-Xray
+#    image-to-report retrieval, agreement) -> results/. The first run also embeds the IU-Xray reports with the
+#    teacher's text encoder and caches them in data/cache/.
 uv run python scripts/evaluate.py --seed 0
+uv run python scripts/seeds.py                      # mean +- std over seeds -> results/seeds.csv
 uv run python scripts/efficiency.py                 # params, size, latency -> results/efficiency.csv
 uv run python scripts/figures.py --seed 0           # poster charts -> results/figures/
 uv run python scripts/qualitative.py --arm A        # t-SNE + Grad-CAM -> results/figures/
@@ -100,7 +107,7 @@ src/medical_vlm_distillation/
   chexzero_model.py  CheXzero's model.py, vendored unmodified (MIT)
   student.py         ResNet-18 student and the A / B losses
   train.py           one training run (any arm)
-  evaluate.py        AUROC, patient-level bootstrap
+  evaluate.py        AUROC, image-to-report retrieval ranks, patient-level bootstrap
 scripts/             data prep, teacher cache, run_all, evaluation, figures
 ```
 
@@ -110,7 +117,7 @@ scripts/             data prep, teacher cache, run_all, evaluation, figures
 - **IU-Xray from a Hugging Face mirror.** The Open-i download links return errors. Labels come from the MeSH terms; reports marked "No Indexing" are dropped, and only findings with at least 20 positives are reported.
 - **B uses the teacher's logit scale.** Its KL compares softmaxes of `exp(logit_scale) * cosine`. AUROC does not change, because the scale is monotone. Without it, the temperature-1 targets all sit near 0.5 and carry almost no signal.
 - **5 epochs for every arm.** 30 epochs made the supervised baseline memorize the training set (val AUROC 0.80 -> 0.70); see RESULTS.md section 5.
-- **No augmentation and no model selection.** Teacher targets are cached on unaugmented images, and every arm keeps its last epoch, so labels never pick a checkpoint.
+- **No augmentation, and no label-based model selection for the distilled arms.** Teacher targets are cached on unaugmented images, and every arm keeps its last epoch, so labels never pick a distilled checkpoint. The supervised arm is trained on labels anyway, so it is also reported at its best NIH val epoch. Otherwise it would be judged after it starts to overfit.
 - **Checkpoint.** `best_64_5e-05_original_22000_0.864.pt`, one of the 10 released CheXzero checkpoints. We use this one alone, not the 10-model ensemble.
 
 ## Credits

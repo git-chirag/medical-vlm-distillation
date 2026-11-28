@@ -1,5 +1,7 @@
 """Train one arm. Every arm shares architecture, init, data order, epochs, optimizer and schedule;
-only the head size and the loss differ. The last epoch is kept (no label-based model selection)."""
+only the head size and the loss differ. The last epoch is kept (final.pt) for every arm, so no label picks
+a distilled checkpoint. The supervised arm, which is trained on labels anyway, also keeps its best val-AUROC
+epoch (best.pt), so it can be compared at its early-stopped best too."""
 
 import argparse
 import json
@@ -108,6 +110,7 @@ def train(
     log(f"config {cfg}")
 
     step = 0
+    best_score, best_epoch = -np.inf, -1
     for epoch in range(epochs):
         model.train()
         t0, total, n = time.time(), 0.0, 0
@@ -134,28 +137,38 @@ def train(
             if step % 100 == 0:
                 log(f"epoch {epoch} step {step}/{steps} loss {loss.item():.4f}")
         msg = f"epoch {epoch} done: train loss {total / n:.4f}, {time.time() - t0:.0f}s"
-        log(msg + ", " + monitor(arm, model, val_rows, t_emb, bank, labels))
+        text, score = monitor(arm, model, val_rows, t_emb, bank, labels)
+        log(msg + ", " + text)
+        if arm == "supervised" and not limit and score > best_score:
+            best_score, best_epoch = score, epoch
+            torch.save(model.state_dict(), out / "best.pt")
 
     torch.save(model.state_dict(), out / "final.pt")
     preds = {s: predict(model, r) for s, r in (("val", val_rows), ("test", test_rows)) if not limit or s == "val"}
+    if best_epoch >= 0:
+        model.load_state_dict(torch.load(out / "best.pt", map_location=DEVICE, weights_only=True))
+        preds["best"] = {"epoch": best_epoch, "val_auroc": best_score, "test": predict(model, test_rows)}
+        log(f"best val epoch {best_epoch} (macro AUROC {best_score:.4f}) -> best.pt")
     torch.save({"rows": {"val": val_rows, "test": test_rows}, **preds}, out / "preds.pt")
     log(f"saved {out}")
     return out
 
 
-def monitor(arm: Arm, model, rows: np.ndarray, t_emb, bank, labels) -> str:
-    """Per-epoch numbers for the log only; never used to pick a checkpoint."""
+def monitor(arm: Arm, model, rows: np.ndarray, t_emb, bank, labels) -> tuple[str, float]:
+    """Per-epoch val numbers for the log, plus val macro AUROC. Only the supervised arm uses that number,
+    to pick best.pt; no distilled checkpoint is ever picked by it."""
     y = predict(model, rows)
     lab = labels[rows].cpu().numpy()
     both = (lab.min(0) == 0) & (lab.max(0) == 1)  # AUROC is undefined for a finding with one class in `rows`
     if arm == "supervised":
-        return f"val macro AUROC {auroc_table(lab[:, both], y.sigmoid().numpy()[:, both]).mean():.4f}"
+        a = auroc_table(lab[:, both], y.sigmoid().numpy()[:, both]).mean()
+        return f"val macro AUROC {a:.4f}", float(a)
     cos = F.cosine_similarity(y.to(DEVICE), t_emb[rows], dim=-1).mean().item()
     p_s = prompt_probs(y.to(DEVICE), bank)[:, 0].cpu().numpy()
     p_t = prompt_probs(t_emb[rows], bank)[:, 0].cpu().numpy()
     a = auroc_table(lab[:, both], p_s[:, both]).mean()
     corr = np.mean([np.corrcoef(p_s[:, f], p_t[:, f])[0, 1] for f in range(p_s.shape[1])])
-    return f"val cos-to-teacher {cos:.4f}, score corr {corr:.4f}, macro AUROC {a:.4f}"
+    return f"val cos-to-teacher {cos:.4f}, score corr {corr:.4f}, macro AUROC {a:.4f}", float(a)
 
 
 def main() -> None:

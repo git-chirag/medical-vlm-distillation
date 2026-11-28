@@ -63,7 +63,7 @@ Every arm trains for **5 epochs** (OneCycle, last epoch kept). The first plan wa
 - Train loss fell from 0.25 to 0.0000.
 - Val macro AUROC peaked at 0.799 in epoch 2, then fell to 0.704 by epoch 30.
 
-The 5-epoch supervised run still peaks early (0.809 in epoch 3, 0.779 at the end). The last epoch is kept for every arm, so the supervised baseline is somewhat understated.
+The 5-epoch supervised run still peaks early (0.809 in epoch 3, 0.779 at the end). The last epoch is kept for every arm, so the supervised baseline is somewhat understated. Section 12 adds the supervised model at its best val epoch.
 
 5 epochs was chosen from that val curve alone, before any distillation run, and it applies to every arm. The 30-epoch runs are kept as an ablation (`runs/<arm>_e30_s0`, `EPOCHS=30 SEEDS=0 scripts/run_all.sh`).
 
@@ -170,3 +170,36 @@ The student has 7.7x fewer parameters. It runs 2.3x faster on GPU at batch 1, 4.
 - Supervised loses 0.06 on NIH test (0.760 -> 0.700) and 0.08 on IU-Xray (0.759 -> 0.681). The distilled arms do not overfit at this length and the supervised arm does.
 - B's held-out gap is the same at 30 epochs (0.563). Training longer does not close it.
 - Cosine to the teacher embedding: A 0.983, B 0.200, A+B 0.982. Score corr held-out: A 0.963, B 0.699, A+B 0.961.
+
+## 11. IU-Xray image-to-report retrieval (seed 0)
+
+`uv run python scripts/evaluate.py --seed 0` writes `results/retrieval_s0.csv`. Every other test asks about the same 14 finding names. This one asks whether the student keeps the teacher's free-text space. Each frontal IU-Xray image is scored against every distinct report text, and we check where its own report ranks.
+
+- Report text is the impression followed by the findings, with the `XXXX` de-identification tokens removed. The teacher's text encoder truncates at 77 tokens. 23% of reports are longer, so the impression is kept and the end of the findings is cut.
+- Identical report texts count as one candidate. Many IU reports are templated normals, so without this step the right answer would often have dozens of exact copies. That leaves 3,703 images with a report and 2,901 distinct candidates.
+- Students are scored against the teacher's report embeddings, the same way they are scored against its prompts. CIs are 95% patient-level bootstrap intervals.
+- The supervised model has a 14-logit head and no text space, so it cannot be scored.
+
+| model | R@1 | R@5 | R@10 | median rank |
+|---|---|---|---|---:|
+| Teacher (CheXzero) | 0.008 [0.005, 0.011] | 0.028 [0.023, 0.034] | 0.043 [0.036, 0.050] | 556 |
+| A: embedding | 0.008 [0.005, 0.011] | 0.026 [0.021, 0.032] | 0.045 [0.038, 0.053] | 541 |
+| B: score | 0.001 [0.000, 0.002] | 0.004 [0.002, 0.007] | 0.007 [0.005, 0.010] | 1120 |
+| A+B | 0.007 [0.004, 0.010] | 0.028 [0.023, 0.034] | 0.046 [0.039, 0.054] | 540 |
+| Chance | 0.000 | 0.002 | 0.003 | 1451 |
+
+- **A and A+B keep the teacher's retrieval**: every recall is within the teacher's CI. So embedding matching carries over more than the 14 findings. It also carries over how images line up with free-text reports.
+- **B loses it.** Its R@10 falls from 0.043 to 0.007, about 2x chance, and its median rank roughly doubles. Matching 10 prompt directions does not reconstruct the rest of the embedding. This matches its 0.19 cosine to the teacher (section 6).
+- The absolute numbers are low for every model, the teacher included: R@10 is about 14x chance. CheXzero was trained on MIMIC-CXR impressions, and finding one specific report among 2,901 is much harder than a present/absent prompt pair. The comparison that matters is student vs teacher.
+- These numbers come from seed-0 runs retrained on Apple Silicon (MPS). The other tables in this file come from the RTX 3080 runs. On the retrained runs, the AUROC tables agree with section 6 to within 0.002, except supervised IU-Xray (0.773 vs 0.759).
+
+## 12. Supervised at its best val epoch
+
+`uv run python -m medical_vlm_distillation.train supervised ...` now also saves `best.pt`, the epoch with the highest NIH **val** macro AUROC. `scripts/evaluate.py` reports it as the row `Supervised (best val epoch)`, next to the last-epoch row. It uses the same run and the same labels, so it costs no extra training. Only the supervised arm is selected this way, because it is the only arm trained on labels. The distilled arms still keep their last epoch.
+
+This asks whether "supervised is better on NIH but transfers worse to IU-Xray" (section 6) is just a product of judging the supervised model after it starts to overfit.
+
+Supervised runs made before `best.pt` existed must be retrained. `scripts/run_all.sh` does this automatically: it retrains any supervised run without `best.pt` and skips the other finished runs. Then rerun `scripts/evaluate.py` for each seed and `scripts/seeds.py`.
+
+Results: pending the supervised retrain.
+

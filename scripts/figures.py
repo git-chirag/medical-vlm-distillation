@@ -21,6 +21,7 @@ TEACHER = "Teacher (CheXzero)"
 COLORS = {
     TEACHER: "#8a8984",
     "Supervised": "#2a78d6",
+    "Supervised (best val epoch)": "#d6487f",
     "A: embedding": "#eb6834",
     "B: score": "#1baf7a",
     "A+B": "#eda100",

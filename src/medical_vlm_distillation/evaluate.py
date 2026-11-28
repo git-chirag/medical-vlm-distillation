@@ -1,6 +1,8 @@
-"""AUROC with tie handling, patient-level bootstrap, and summary helpers."""
+"""AUROC with tie handling, image-to-report retrieval, patient-level bootstrap, and summary helpers."""
 
 import numpy as np
+import torch
+import torch.nn.functional as F
 from sklearn.metrics import roc_auc_score
 
 N_BOOT = 1000
@@ -34,6 +36,19 @@ def boot_weights(patients: np.ndarray, n: int = N_BOOT, seed: int = BOOT_SEED) -
 def boot_auroc(y: np.ndarray, s: np.ndarray, weights: np.ndarray) -> np.ndarray:
     """(n_boot, F) AUROCs under each resample."""
     return np.array([[auroc(y[:, f], s[:, f], w) for f in range(y.shape[1])] for w in weights])
+
+
+def retrieval_ranks(img_emb: torch.Tensor, txt_emb: torch.Tensor, target: np.ndarray) -> np.ndarray:
+    """Rank (0 = best) of each image's own report among all candidate reports, by cosine similarity.
+    img_emb (N,D), txt_emb (M,D), target (N,) index of the image's report in txt_emb."""
+    sims = F.normalize(img_emb.float(), dim=-1) @ F.normalize(txt_emb.float(), dim=-1).T
+    own = sims[torch.arange(len(target)), torch.tensor(np.asarray(target))]  # copy: pandas arrays are read-only
+    return (sims > own[:, None]).sum(1).numpy()
+
+
+def boot_mean(x: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """(n_boot,) weighted mean of the per-row values x (N,) under each resample."""
+    return weights @ x / weights.sum(1)
 
 
 def ci(samples: np.ndarray, axis: int = 0) -> tuple[np.ndarray, np.ndarray]:
