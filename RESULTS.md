@@ -203,3 +203,30 @@ Supervised runs made before `best.pt` existed must be retrained. `scripts/run_al
 
 Results: pending the supervised retrain.
 
+## 13. Compression curves: student size and number of unlabeled images (arm A, seed 0)
+
+`scripts/run_sweep.sh`, then `uv run python scripts/sweep.py --seed 0`. Outputs are `results/sweep_s0.csv` and `results/figures/sweep_s0.png`, plus the usual per-run tables `results/*_<tag>_s0.*`.
+
+The main result has only one compression point: ResNet-18 trained on all 78k images keeps essentially all of the teacher. The two sweeps look for where that stops being true. Both use arm A, the arm that matches the teacher, with the same loss, optimizer, schedule and evaluation as the main runs. In each sweep only one thing changes.
+
+**Student size.** Every student is an ImageNet backbone plus one fresh linear layer to 512-d. For MobileNetV3, its whole classifier block is replaced. Each trains for 5 epochs on all training images.
+
+| student | params (M) | compression vs teacher (87.8M) | run |
+|---|---:|---:|---|
+| MobileNetV3-Small | 1.2 | 72x | `runs/A_mobilenet_v3_small_s0` |
+| MobileNetV3-Large | 3.5 | 25x | `runs/A_mobilenet_v3_large_s0` |
+| ResNet-18 (main) | 11.4 | 7.7x | `runs/A_s0` |
+| ResNet-34 | 21.6 | 4.1x | `runs/A_resnet34_s0` |
+
+ResNet-50 is left out, because batch 128 risks running out of memory on an 8 GB GPU. Latency for every student is in `scripts/efficiency.py`.
+
+**Number of unlabeled images.** ResNet-18 trains on 1k, 5k or 20k training images (`runs/A_n<N>_s0`), against 78,025 for the main run.
+- The subsets are nested: one fixed shuffle (seed 682), cut at each size.
+- Every subset trains for the same 3,045 optimizer steps as the full 5-epoch run, which means more epochs over fewer images. Without this, a smaller set would also mean less training.
+- The val monitor runs about 10 times per run (`--monitor-every`). It is for the log only and never picks a checkpoint.
+- No labels are used at any size, so this measures how many unlabeled X-rays distillation needs.
+
+Each point reports NIH macro AUROC (all 14 and held-out), IU-Xray macro AUROC, IU-Xray report retrieval R@10 and cosine to the teacher, with 95% patient-bootstrap CIs where available. The teacher is drawn as a reference line.
+
+Results: pending the sweep runs.
+

@@ -25,7 +25,7 @@ Macro AUROC (0.5 is chance), mean over 3 training seeds. Confidence intervals, p
 - **The supervised model is better on NIH and worse on IU-Xray.** It uses the NIH labels; the distilled students never do.
 - **Embedding matching also keeps free-text retrieval.** Matching IU-Xray images to their own reports, A is level with the teacher (R@10 0.045 vs 0.043), while B falls almost to chance (0.007, chance 0.003). The supervised model has no text space, so it cannot do this at all. Seed 0 only; see RESULTS.md section 11.
 
-Limits: one teacher checkpoint, one student architecture, and NIH labels mined from reports by text processing. The supervised baseline overfits after about 3 epochs. The table above reports its last epoch; an early-stopped row (best NIH val epoch) is added by the evaluation, see RESULTS.md section 12.
+Limits: one teacher checkpoint and NIH labels mined from reports by text processing. The main results use one student architecture. A sweep over student size and number of unlabeled images is set up (RESULTS.md section 13), but its results are pending. The supervised baseline overfits after about 3 epochs. The table above reports its last epoch; an early-stopped row (best NIH val epoch) is added by the evaluation, see RESULTS.md section 12.
 
 This is a research project. It is not for clinical use.
 
@@ -94,9 +94,16 @@ uv run python scripts/seeds.py                      # mean +- std over seeds -> 
 uv run python scripts/efficiency.py                 # params, size, latency -> results/efficiency.csv
 uv run python scripts/figures.py --seed 0           # poster charts -> results/figures/
 uv run python scripts/qualitative.py --arm A        # t-SNE + Grad-CAM -> results/figures/
+
+# 8. Compression curves for arm A, seed 0 (needs the main A_s0 run from step 6, evaluated in step 7).
+#    Student size: MobileNetV3-Small (1.2M), MobileNetV3-Large (3.5M), ResNet-34 (21.6M), next to ResNet-18 (11.4M).
+#    Unlabeled images: nested subsets of 1k / 5k / 20k, trained for the same number of steps as the full run.
+#    Trains then evaluates each run (~6 runs); skips finished ones. Then one table + chart.
+scripts/run_sweep.sh                                 # override with ARCHS=..., SIZES=..., ARMS=..., SEEDS=...
+uv run python scripts/sweep.py --seed 0             # -> results/sweep_s0.csv, results/figures/sweep_s0.png
 ```
 
-One run: `uv run python -m medical_vlm_distillation.train {supervised,A,B,AB} --epochs 5 --seed 0`.
+One run: `uv run python -m medical_vlm_distillation.train {supervised,A,B,AB} --epochs 5 --seed 0`. Sweep options: `--arch {mobilenet_v3_small,mobilenet_v3_large,resnet18,resnet34}`, `--n-train N` (fixed nested subset of the training images) and `--monitor-every K` (val check every K epochs).
 
 ## Layout
 
@@ -105,10 +112,10 @@ src/medical_vlm_distillation/
   data.py            NIH metadata, patient split, CheXzero preprocessing, image-store Dataset
   teacher.py         CheXzero loading, prompt templates, text bank, held-out findings, cache
   chexzero_model.py  CheXzero's model.py, vendored unmodified (MIT)
-  student.py         ResNet-18 student and the A / B losses
+  student.py         student backbones (ResNet-18 main; others for the size sweep) and the A / B losses
   train.py           one training run (any arm)
   evaluate.py        AUROC, image-to-report retrieval ranks, patient-level bootstrap
-scripts/             data prep, teacher cache, run_all, evaluation, figures
+scripts/             data prep, teacher cache, run_all, run_sweep, evaluation, sweep summary, figures
 ```
 
 ## Choices that differ from the proposal

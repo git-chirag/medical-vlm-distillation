@@ -35,7 +35,7 @@ from medical_vlm_distillation.teacher import (
     load_teacher,
     prompt_probs,
 )
-from medical_vlm_distillation.train import RUNS, predict
+from medical_vlm_distillation.train import RUNS, predict, run_config
 
 OUT = ROOT / "results"
 ARMS = {"supervised": "Supervised", "A": "A: embedding", "B": "B: score", "AB": "A+B"}
@@ -99,6 +99,7 @@ def main() -> None:
     t_iu = iu_teacher_emb().float()
     models["Teacher (CheXzero)"] = (scores("A", t_test, bank), scores("A", t_iu, bank), t_test, t_iu)
     best_epoch = None
+    runs_cfg: dict[str, dict] = {}
     for arm, label in ARMS.items():
         run = RUNS / f"{arm}{tag}_s{seed}"
         if not (run / "preds.pt").exists():
@@ -106,7 +107,10 @@ def main() -> None:
             continue
         preds = torch.load(run / "preds.pt", weights_only=False)
         assert np.array_equal(preds["rows"]["test"], test_rows)
-        model = make_student(14 if arm == "supervised" else 512).to(DEVICE).to(memory_format=torch.channels_last)
+        cfg = run_config(run)
+        runs_cfg[label] = {k: cfg.get(k) for k in ("arch", "epochs", "n_train", "steps")}
+        out_dim = 14 if arm == "supervised" else 512
+        model = make_student(out_dim, cfg["arch"]).to(DEVICE).to(memory_format=torch.channels_last)
         model.load_state_dict(torch.load(run / "final.pt", map_location="cpu", weights_only=True))
         iu_out = predict(model, np.arange(len(iu)), IU_NPY)
         if arm == "supervised":
@@ -233,6 +237,9 @@ def main() -> None:
         "n_iu": len(iu), "point": {m: v.tolist() for m, v in point.items()},
         "point_iu": {m: v.tolist() for m, v in point_iu.items()},
         "supervised_best_epoch": best_epoch,
+        "runs": runs_cfg,
+        "agreement": agree_t.set_index("model").astype(float).to_dict("index") if len(agree_t) else {},
+        "paraphrase_withheld_mean": dict(zip(para_t["model"], para_t["withheld mean"].astype(float), strict=True)),
         "retrieval_iu": {"n_images": int(has_text.sum()), "n_candidates": len(candidates), **retr},
     }, indent=2))  # fmt: skip
 

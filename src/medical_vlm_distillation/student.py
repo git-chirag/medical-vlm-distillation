@@ -1,17 +1,28 @@
-"""ResNet-18 student and the distillation losses."""
+"""Student networks (ResNet-18 by default; others for the capacity sweep) and the distillation losses."""
 
 import torch
 import torch.nn.functional as F
 from torch import nn
-from torchvision.models import ResNet18_Weights, resnet18
+from torchvision import models
 
 from medical_vlm_distillation.teacher import prompt_logits
 
+# Student backbones, smallest to largest. ResNet-18 is the main student; the others exist for the capacity sweep.
+ARCHS = ("mobilenet_v3_small", "mobilenet_v3_large", "resnet18", "resnet34")
+DEFAULT_ARCH = "resnet18"
 
-def make_student(out_dim: int) -> nn.Module:
-    """ImageNet-initialized ResNet-18 whose fc is a fresh linear head: 14 logits (supervised) or 512-d embedding."""
-    m = resnet18(weights=ResNet18_Weights.IMAGENET1K_V1)
-    m.fc = nn.Linear(m.fc.in_features, out_dim)
+
+def make_student(out_dim: int, arch: str = DEFAULT_ARCH) -> nn.Module:
+    """ImageNet-initialized backbone with its classifier replaced by one fresh linear layer: 14 logits
+    (supervised) or a 512-d embedding. For MobileNetV3 the whole classifier block (hidden layer + dropout) is
+    replaced, so every student is backbone + a single linear head."""
+    if arch not in ARCHS:
+        raise ValueError(f"unknown arch {arch!r}; choose from {ARCHS}")
+    m = getattr(models, arch)(weights="IMAGENET1K_V1")
+    if arch.startswith("resnet"):
+        m.fc = nn.Linear(m.fc.in_features, out_dim)
+    else:
+        m.classifier = nn.Linear(m.classifier[0].in_features, out_dim)
     return m
 
 

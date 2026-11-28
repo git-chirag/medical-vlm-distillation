@@ -1,5 +1,6 @@
-"""Parameters, fp32 size and latency of the teacher image encoder vs the ResNet-18 student.
-The text side is cached, so only image encoders are compared. Writes results/efficiency.csv."""
+"""Parameters, fp32 size and latency of the teacher image encoder vs the students: the main ResNet-18 and the
+capacity-sweep backbones. The text side is cached, so only image encoders are compared. Writes
+results/efficiency.csv."""
 
 import time
 
@@ -9,8 +10,15 @@ from torch import nn
 
 from medical_vlm_distillation.data import ROOT
 from medical_vlm_distillation.device import DEVICE, device_name, synchronize
-from medical_vlm_distillation.student import make_student
+from medical_vlm_distillation.student import ARCHS, make_student
 from medical_vlm_distillation.teacher import load_teacher
+
+ARCH_NAMES = {
+    "mobilenet_v3_small": "MobileNetV3-Small",
+    "mobilenet_v3_large": "MobileNetV3-Large",
+    "resnet18": "ResNet-18",
+    "resnet34": "ResNet-34",
+}
 
 
 @torch.no_grad()
@@ -29,7 +37,8 @@ def latency_ms(model: nn.Module, device: str, batch: int, reps: int) -> float:
 
 def main() -> None:
     teacher = load_teacher(device="cpu").visual
-    models = {"Teacher image encoder (ViT-B/32)": teacher, "Student (ResNet-18 + 512-d proj)": make_student(512)}
+    models = {"Teacher image encoder (ViT-B/32)": teacher}
+    models |= {f"Student ({ARCH_NAMES[a]} + 512-d proj)": make_student(512, a) for a in ARCHS}
     rows = []
     for name, m in models.items():
         n = sum(p.numel() for p in m.parameters())
