@@ -1,3 +1,6 @@
 model,params (M),fp32 size (MB),"GPU ms/img, batch 1","GPU ms/img, batch 64","CPU ms/img, batch 1"
-Teacher image encoder (ViT-B/32),87.8,335,3.68,1.683,55.3
-Student (ResNet-18 + 512-d proj),11.4,44,1.63,0.418,14.2
+Teacher image encoder (ViT-B/32),87.8,335,3.28,1.230,43.4
+Student (MobileNetV3-Small + 512-d proj),1.2,5,2.98,0.172,4.0
+Student (MobileNetV3-Large + 512-d proj),3.5,13,3.74,0.468,7.9
+Student (ResNet-18 + 512-d proj),11.4,44,1.46,0.389,11.7
+Student (ResNet-34 + 512-d proj),21.5,82,2.61,0.706,18.2

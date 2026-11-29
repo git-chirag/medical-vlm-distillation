@@ -2,6 +2,7 @@
 capacity-sweep backbones. The text side is cached, so only image encoders are compared. Writes
 results/efficiency.csv."""
 
+import statistics
 import time
 
 import pandas as pd
@@ -22,17 +23,21 @@ ARCH_NAMES = {
 
 
 @torch.no_grad()
-def latency_ms(model: nn.Module, device: str, batch: int, reps: int) -> float:
+def latency_ms(model: nn.Module, device: str, batch: int, reps: int, blocks: int = 7) -> float:
+    """Median over `blocks` timed blocks of `reps` calls: laptop clocks drift, so one block is noisy."""
     model = model.to(device).eval()
     x = torch.randn(batch, 3, 224, 224, device=device)
     for _ in range(5):
         model(x)
-    synchronize(device)
-    t = time.perf_counter()
-    for _ in range(reps):
-        model(x)
-    synchronize(device)
-    return (time.perf_counter() - t) / reps * 1000
+    times = []
+    for _ in range(blocks):
+        synchronize(device)
+        t = time.perf_counter()
+        for _ in range(reps):
+            model(x)
+        synchronize(device)
+        times.append((time.perf_counter() - t) / reps * 1000)
+    return statistics.median(times)
 
 
 def main() -> None:
