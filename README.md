@@ -12,20 +12,24 @@ Macro AUROC (0.5 is chance), mean over 3 training seeds. Confidence intervals, p
 | model | NIH all 14 | NIH seen (10) | NIH held-out (4) | IU-Xray (12) |
 |---|---:|---:|---:|---:|
 | Teacher (CheXzero) | 0.653 | 0.643 | 0.679 | 0.831 |
-| Supervised ResNet-18 | 0.760 | 0.737 | 0.818 (trained on these) | 0.765 |
+| Supervised ResNet-18, last epoch | 0.760 | 0.737 | 0.818 (trained on these) | 0.765 |
+| Supervised ResNet-18, best val epoch | 0.790 | 0.767 | 0.849 (trained on these) | 0.815 |
 | A: embedding matching | 0.652 | 0.641 | 0.679 | 0.831 |
 | B: score matching | 0.617 | 0.642 | 0.557 | 0.796 |
 | A+B | 0.652 | 0.642 | 0.675 | 0.828 |
 
 ![Macro AUROC by finding group, seed 0, with 95% patient-bootstrap intervals](results/figures/macro_auroc_s0.png)
 
-- **Embedding matching keeps the teacher's performance** on NIH and on IU-Xray, with 11.4M image-encoder parameters instead of 87.8M, and 3.9x lower CPU latency.
+- **Embedding matching keeps the teacher's performance** on NIH and on IU-Xray, with 11.4M image-encoder parameters instead of 87.8M, and about 3x to 4.5x lower CPU latency.
 - **Score matching keeps only the findings it trained on.** It falls to 0.557 on the held-out ones.
 - **Adding score matching to embedding matching changes little**: at most 0.004.
-- **The supervised model is better on NIH and worse on IU-Xray.** It uses the NIH labels; the distilled students never do.
-- **Embedding matching also keeps free-text retrieval.** Matching IU-Xray images to their own reports, A is level with the teacher (R@10 0.045 vs 0.043), while B falls almost to chance (0.007, chance 0.003). The supervised model has no text space, so it cannot do this at all. Seed 0 only; see RESULTS.md section 11.
+- **The supervised model is better on NIH and only slightly worse on IU-Xray once stopped early** (0.815 vs 0.831). Most of its IU-Xray gap at the last epoch is overfitting. It uses the NIH labels; the distilled students never do.
+- **Embedding matching also keeps free-text retrieval.** Matching IU-Xray images to their own reports, A is level with the teacher (R@10 0.045 vs 0.043), while B falls almost to chance (0.008, chance 0.003). The supervised model has no text space, so it cannot do this at all. See RESULTS.md section 11.
+- **A much smaller student still works, but fewer images hurt.** A 1.2M-parameter MobileNetV3-Small keeps about 99% of the teacher's macro AUROC. 20k unlabeled images are as good as all 78k; with 1k the student keeps 92% on held-out findings. Arm A, seed 0; see RESULTS.md section 13.
 
-Limits: one teacher checkpoint and NIH labels mined from reports by text processing. The main results use one student architecture. A sweep over student size and number of unlabeled images is set up (RESULTS.md section 13), but its results are pending. The supervised baseline overfits after about 3 epochs. The table above reports its last epoch; an early-stopped row (best NIH val epoch) is added by the evaluation, see RESULTS.md section 12.
+![Compression curves: student size and number of unlabeled images, arm A, seed 0](results/figures/sweep_s0.png)
+
+Limits: one teacher checkpoint and NIH labels mined from reports by text processing. The main results use one student architecture; the size and data sweeps use one seed. The supervised baseline peaks at its third of five epochs and then overfits, so the table shows both its last and its best val epoch (RESULTS.md section 12). Latency on a laptop GPU varies between runs; RESULTS.md section 9 gives ranges.
 
 This is a research project. It is not for clinical use.
 

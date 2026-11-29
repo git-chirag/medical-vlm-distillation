@@ -84,16 +84,17 @@ The 5-epoch supervised run still peaks early (0.809 in epoch 3, 0.779 at the end
 |---|---|---|---|---|---|
 | Teacher (CheXzero) | 0.653 [0.643, 0.662] | 0.643 [0.631, 0.654] | 0.679 [0.665, 0.694] | 1.000 | 0.831 [0.814, 0.846] |
 | Supervised | 0.760 [0.750, 0.767] | 0.738 [0.726, 0.747] | 0.814 [0.802, 0.824] | 1.163 [1.145, 1.181] | 0.759 [0.740, 0.779] |
+| Supervised (best val epoch) | 0.788 [0.780, 0.795] | 0.768 [0.758, 0.776] | 0.840 [0.829, 0.850] | 1.207 [1.190, 1.224] | 0.821 [0.803, 0.839] |
 | A: embedding | 0.653 [0.643, 0.661] | 0.642 [0.631, 0.653] | 0.679 [0.664, 0.693] | 0.999 [0.996, 1.002] | 0.833 [0.816, 0.849] |
 | B: score | 0.620 [0.609, 0.630] | 0.642 [0.630, 0.653] | 0.563 [0.546, 0.579] | 0.948 [0.942, 0.956] | 0.796 [0.778, 0.813] |
 | A+B | 0.652 [0.642, 0.661] | 0.643 [0.631, 0.655] | 0.675 [0.659, 0.689] | 0.998 [0.995, 1.001] | 0.828 [0.812, 0.845] |
 
 What it shows:
 
-- **A keeps essentially all of the teacher**, on seen findings, held-out findings and the external set alike, with 7.7x fewer image-encoder parameters and 2.3x to 4x lower latency, depending on device and batch size (section 9). A's loss never uses the findings or prompts, so no finding is seen or held out for A; the split only matters for B and A+B.
+- **A keeps essentially all of the teacher**, on seen findings, held-out findings and the external set alike, with 7.7x fewer image-encoder parameters and about 2x to 4x lower latency, depending on device and batch size (section 9). A's loss never uses the findings or prompts, so no finding is seen or held out for A; the split only matters for B and A+B.
 - **B matches the teacher only where it was trained.** On held-out findings it drops from 0.679 to 0.563. Emphysema goes to 0.480, below chance. On IU-Xray, held-out Cardiomegaly falls from 0.935 to 0.838 and Emphysema from 0.885 to 0.657, while seen findings stay at the teacher's level.
 - **A+B is the same as A within the CIs.** Adding B neither helps nor hurts.
-- **Supervised beats the teacher on NIH but loses on IU-Xray**: 0.759 vs 0.831 for the teacher and 0.833 for A. It learns NIH's own labels, including Hernia, Fibrosis and Nodule, where the teacher is near chance, and it transfers worse here. It is also partly overfit at epoch 5 (section 5), so this gap is not only about labels. Its "held-out" column is not held out, since it trains on all 14 labels.
+- **Supervised beats the teacher on NIH. On IU-Xray it is behind, but mostly because it overfits.** At its last epoch it scores 0.759 on IU-Xray, against 0.831 for the teacher and 0.833 for A. Stopped at its best NIH val epoch (the third of five), it scores 0.821, inside the teacher's CI (section 12). It learns NIH's own labels, including Hernia, Fibrosis and Nodule, where the teacher is near chance. Its "held-out" column is not held out, since it trains on all 14 labels.
 - **The teacher is lower on the official test list (0.653) than on val (0.701).** The same preprocessing feeds both splits, and the val number matches the published one. The biggest drops are Emphysema (0.740 -> 0.579) and Mass (0.698 -> 0.570), both held out, so the held-out set is harder on test than its val AUROC suggested.
 - IU-Xray uses 12 findings. Mass (17 positives) and Fibrosis (18) fall under the 20-positive minimum.
 
@@ -115,6 +116,7 @@ Run `uv run python scripts/evaluate.py --seed {0,1,2}`, then `uv run python scri
 |---|---|---|---|---|
 | Teacher (CheXzero) | 0.653 | 0.643 | 0.679 | 0.831 |
 | Supervised | 0.760 +- 0.002 | 0.737 +- 0.002 | 0.818 +- 0.004 | 0.765 +- 0.004 |
+| Supervised (best val epoch) | 0.790 +- 0.003 | 0.767 +- 0.002 | 0.849 +- 0.007 | 0.815 +- 0.010 |
 | A: embedding | 0.652 +- 0.001 | 0.641 +- 0.001 | 0.679 +- 0.001 | 0.831 +- 0.002 |
 | B: score | 0.617 +- 0.002 | 0.642 +- 0.001 | 0.557 +- 0.009 | 0.796 +- 0.001 |
 | A+B | 0.652 +- 0.000 | 0.642 +- 0.001 | 0.675 +- 0.001 | 0.828 +- 0.000 |
@@ -145,14 +147,19 @@ A and A+B carry the teacher's prompt sensitivity over unchanged, including its w
 
 ## 9. Efficiency
 
-`uv run python scripts/efficiency.py` writes `results/efficiency.csv`. Image encoder only, fp32, RTX 3080 Laptop, 8 CPU threads:
+`uv run python scripts/efficiency.py` writes `results/efficiency.csv`. Image encoder only, fp32, RTX 3080 Laptop, 8 CPU threads. Each latency is the median of 7 timed blocks. One run:
 
 | model | params (M) | fp32 size (MB) | GPU ms/img, batch 1 | GPU ms/img, batch 64 | CPU ms/img, batch 1 |
 |---|---:|---:|---:|---:|---:|
-| Teacher image encoder (ViT-B/32) | 87.8 | 335 | 3.68 | 1.68 | 55.3 |
-| Student (ResNet-18 + 512-d proj) | 11.4 | 44 | 1.63 | 0.42 | 14.2 |
+| Teacher image encoder (ViT-B/32) | 87.8 | 335 | 3.28 | 1.23 | 43.4 |
+| Student (MobileNetV3-Small + 512-d proj) | 1.2 | 5 | 2.98 | 0.17 | 4.0 |
+| Student (MobileNetV3-Large + 512-d proj) | 3.5 | 13 | 3.74 | 0.47 | 7.9 |
+| Student (ResNet-18 + 512-d proj) | 11.4 | 44 | 1.46 | 0.39 | 11.7 |
+| Student (ResNet-34 + 512-d proj) | 21.5 | 82 | 2.61 | 0.71 | 18.2 |
 
-The student has 7.7x fewer parameters. It runs 2.3x faster on GPU at batch 1, 4.0x faster on GPU at batch 64 and 3.9x faster on CPU. Text embeddings are cached, so at inference there is no text encoder.
+Latency on this laptop moves between runs by more than the medians remove, because clocks and power state change. Over 6 runs, the ResNet-18 student was 2.2x to 2.6x faster than the teacher on GPU at batch 1 (one outlier at 4.0x), 2.2x to 4.0x faster at batch 64 and 3.0x to 4.5x faster on CPU. Quote those ranges, not one run. Parameter counts and sizes are exact: the ResNet-18 student has 7.7x fewer parameters.
+
+The MobileNets are the fastest on CPU and at batch 64, but at GPU batch 1 they are no faster than ResNet-18, since their many small layers leave the GPU idle. Text embeddings are cached, so at inference there is no text encoder.
 
 ## 10. Ablation: 30 epochs instead of 5 (seed 0)
 
@@ -183,15 +190,15 @@ The student has 7.7x fewer parameters. It runs 2.3x faster on GPU at batch 1, 4.
 | model | R@1 | R@5 | R@10 | median rank |
 |---|---|---|---|---:|
 | Teacher (CheXzero) | 0.008 [0.005, 0.011] | 0.028 [0.023, 0.034] | 0.043 [0.036, 0.050] | 556 |
-| A: embedding | 0.008 [0.005, 0.011] | 0.026 [0.021, 0.032] | 0.045 [0.038, 0.053] | 541 |
-| B: score | 0.001 [0.000, 0.002] | 0.004 [0.002, 0.007] | 0.007 [0.005, 0.010] | 1120 |
-| A+B | 0.007 [0.004, 0.010] | 0.028 [0.023, 0.034] | 0.046 [0.039, 0.054] | 540 |
+| A: embedding | 0.008 [0.005, 0.011] | 0.029 [0.023, 0.034] | 0.044 [0.037, 0.051] | 543 |
+| B: score | 0.001 [0.000, 0.002] | 0.004 [0.002, 0.007] | 0.008 [0.005, 0.011] | 1120 |
+| A+B | 0.007 [0.004, 0.009] | 0.027 [0.022, 0.033] | 0.046 [0.040, 0.054] | 543 |
 | Chance | 0.000 | 0.002 | 0.003 | 1451 |
 
 - **A and A+B keep the teacher's retrieval**: every recall is within the teacher's CI. So embedding matching carries over more than the 14 findings. It also carries over how images line up with free-text reports.
-- **B loses it.** Its R@10 falls from 0.043 to 0.007, about 2x chance, and its median rank roughly doubles. Matching 10 prompt directions does not reconstruct the rest of the embedding. This matches its 0.19 cosine to the teacher (section 6).
+- **B loses it.** Its R@10 falls from 0.043 to 0.008, about 2x chance, and its median rank roughly doubles. Matching 10 prompt directions does not reconstruct the rest of the embedding. This matches its 0.19 cosine to the teacher (section 6).
 - The absolute numbers are low for every model, the teacher included: R@10 is about 14x chance. CheXzero was trained on MIMIC-CXR impressions, and finding one specific report among 2,901 is much harder than a present/absent prompt pair. The comparison that matters is student vs teacher.
-- These numbers come from seed-0 runs retrained on Apple Silicon (MPS). The other tables in this file come from the RTX 3080 runs. On the retrained runs, the AUROC tables agree with section 6 to within 0.002, except supervised IU-Xray (0.773 vs 0.759).
+- Over seeds 0-2 (`results/seeds.csv`), R@10 is 0.045 +- 0.001 for A, 0.008 +- 0.001 for B and 0.046 +- 0.001 for A+B.
 
 ## 12. Supervised at its best val epoch
 
@@ -201,7 +208,19 @@ This asks whether "supervised is better on NIH but transfers worse to IU-Xray" (
 
 Supervised runs made before `best.pt` existed must be retrained. `scripts/run_all.sh` does this automatically: it retrains any supervised run without `best.pt` and skips the other finished runs. Then rerun `scripts/evaluate.py` for each seed and `scripts/seeds.py`.
 
-Results: pending the supervised retrain.
+Results, mean +- std over seeds 0-2 (`results/seeds.csv`; seed 0 with CIs in section 6):
+
+| model | NIH all 14 | seen (10) | held-out (4) | IU-Xray (12) |
+|---|---|---|---|---|
+| Teacher (CheXzero) | 0.653 | 0.643 | 0.679 | 0.831 |
+| Supervised (last epoch) | 0.760 +- 0.002 | 0.737 +- 0.002 | 0.818 +- 0.004 | 0.765 +- 0.004 |
+| Supervised (best val epoch) | 0.790 +- 0.003 | 0.767 +- 0.002 | 0.849 +- 0.007 | 0.815 +- 0.010 |
+| A: embedding | 0.652 +- 0.001 | 0.641 +- 0.001 | 0.679 +- 0.001 | 0.831 +- 0.002 |
+
+- The best val epoch is the third of five (epoch 2, counting from 0; section 5 counts from 1) for all three seeds, with val macro AUROC 0.809, 0.812 and 0.811. The last-epoch model is overfit.
+- Stopping early adds 0.03 on NIH and 0.05 on IU-Xray. Most of the IU-Xray gap in section 6 was overfitting: early-stopped supervised is 0.016 below the teacher on average, and on seed 0 (0.821 [0.803, 0.839]) its CI contains the teacher's 0.831.
+- So "supervised transfers worse" holds only weakly. What the distilled students keep that supervised cannot have is the text space: prompts for any finding, and report retrieval (section 11). They also use no labels.
+- The retrained last-epoch runs reproduce the old ones exactly (seed 0: 0.760 NIH, 0.759 IU-Xray).
 
 ## 13. Compression curves: student size and number of unlabeled images (arm A, seed 0)
 
@@ -228,5 +247,24 @@ ResNet-50 is left out, because batch 128 risks running out of memory on an 8 GB 
 
 Each point reports NIH macro AUROC (all 14 and held-out), IU-Xray macro AUROC, IU-Xray report retrieval R@10 and cosine to the teacher, with 95% patient-bootstrap CIs where available. The teacher is drawn as a reference line.
 
-Results: pending the sweep runs.
+Results (`results/sweep_s0.csv`, `results/figures/sweep_s0.png`), 95% patient-bootstrap CIs. Retention is the student's macro AUROC divided by the teacher's.
+
+| sweep | student | NIH all 14 | NIH held-out (4) | IU-Xray (12) | retention (NIH / held-out / IU) | IU R@10 | cosine to teacher |
+|---|---|---|---|---|---|---:|---:|
+| size | MobileNetV3-Small, 1.2M | 0.644 [0.635, 0.653] | 0.670 [0.655, 0.686] | 0.823 [0.806, 0.840] | 0.986 / 0.987 / 0.990 | 0.036 | 0.974 |
+| size | MobileNetV3-Large, 3.5M | 0.651 [0.641, 0.659] | 0.677 [0.662, 0.692] | 0.825 [0.808, 0.842] | 0.996 / 0.997 / 0.994 | 0.043 | 0.980 |
+| size | ResNet-18, 11.4M (main) | 0.653 [0.643, 0.661] | 0.679 [0.664, 0.693] | 0.833 [0.816, 0.849] | 0.999 / 0.999 / 1.003 | 0.044 | 0.981 |
+| size | ResNet-34, 21.5M | 0.653 [0.643, 0.661] | 0.680 [0.665, 0.695] | 0.834 [0.816, 0.850] | 0.999 / 1.002 / 1.004 | 0.048 | 0.982 |
+| data | 1k images | 0.622 [0.612, 0.631] | 0.623 [0.607, 0.638] | 0.801 [0.783, 0.818] | 0.952 / 0.918 / 0.964 | 0.025 | 0.943 |
+| data | 5k images | 0.644 [0.634, 0.652] | 0.667 [0.652, 0.682] | 0.817 [0.800, 0.833] | 0.985 / 0.982 / 0.983 | 0.036 | 0.970 |
+| data | 20k images | 0.651 [0.641, 0.660] | 0.677 [0.663, 0.692] | 0.831 [0.814, 0.847] | 0.997 / 0.998 / 1.000 | 0.046 | 0.978 |
+| data | 78k images (main) | 0.653 [0.643, 0.661] | 0.679 [0.664, 0.693] | 0.833 [0.816, 0.849] | 0.999 / 0.999 / 1.003 | 0.044 | 0.981 |
+
+Teacher: 0.653 NIH, 0.679 held-out, 0.831 IU-Xray, R@10 0.043.
+
+- **Student size hardly matters.** MobileNetV3-Small, 72x fewer parameters than the teacher, keeps about 99% of its macro AUROC on all three tests. Only retrieval drops at the smallest size (R@10 0.036 vs 0.043). ResNet-34 adds nothing over ResNet-18.
+- **The number of unlabeled images matters more.** 20k images match the full 78k. 5k keep about 98%. At 1k the student falls outside the teacher's CI: 0.622 on NIH and 0.623 on held-out findings (92% retention), and R@10 drops to 0.025.
+- **Held-out findings go first.** At 1k images, held-out retention (0.918) falls further than all-14 (0.952), so the rarer abilities need more data to carry over.
+- Seed 0 only. The CIs cover test patients, not training seeds; section 6b suggests seed std of about 0.001-0.002 for A, so gaps under about 0.01 between sweep points are not meaningful.
+- Steps: 3,045 for the size sweep. The data subsets round their epoch count up, so they train 3,045 (1k: 435 epochs), 3,081 (5k) and 3,120 (20k) steps, at most 2.5% more than the full run.
 
