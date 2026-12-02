@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>What Survives Compression? Poster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@page { size: 36in 24in; margin: 0; }
+@media print { html, body { height:2302px; overflow:hidden; } }
+:root {
+  --maroon:#881c1c; --maroon-deep:#5e1010; --ink:#1d1d22; --muted:#5b5b66; --bg:#f6f3ef; --card:#ffffff;
+  --rule:#e6e1da; --T:#2f6db5; --A:#a8302f; --B:#c48a10; --AB:#17998a; --sup:#7d7d86;
+}
+* { box-sizing:border-box; margin:0; padding:0; }
+html, body { width:3456px; height:2304px; }
+body { background:var(--bg); color:var(--ink); font-family:Inter, Helvetica, Arial, sans-serif; font-size:27px; line-height:1.34;
+  -webkit-print-color-adjust:exact; print-color-adjust:exact; overflow:hidden; }
+header { height:320px; background:#891c1f; color:#fff; display:grid; grid-template-columns: 260px 1fr 330px;
+  align-items:center; padding:0 72px; gap:64px; position:relative; overflow:hidden; }
+.seal { width:256px; height:256px; border-radius:50%; background:#fff; padding:10px; justify-self:start; }
+.seal img { width:100%; height:100%; display:block; }
+.cics { justify-self:end; width:330px; }
+.cics img { width:100%; display:block; }
+.titles { text-align:center; }
+.titles h1 { font-size:104px; font-weight:900; letter-spacing:-2.5px; line-height:1; }
+.titles h2 { font-size:44px; font-weight:500; margin-top:16px; opacity:.95; letter-spacing:-.5px; }
+.titles .authors { margin-top:22px; font-size:31px; font-weight:600; line-height:1.35; }
+.titles .authors span { font-weight:400; opacity:.8; }
+main { display:grid; grid-template-columns: 1fr 1.08fr 1fr 1fr; gap:40px; padding:36px 60px 0; height:1930px; }
+.col { display:flex; flex-direction:column; gap:26px; min-height:0; }
+.card { background:var(--card); border-radius:24px; padding:28px 34px; box-shadow:0 2px 0 rgba(0,0,0,.04); }
+.card.grow { flex:1; }
+h3 { font-size:36px; font-weight:800; letter-spacing:-.6px; margin-bottom:12px; line-height:1.15; display:flex; align-items:baseline; gap:16px; }
+h3 .n { font-size:24px; font-weight:800; color:var(--maroon); letter-spacing:1px; }
+h4 { font-size:28px; font-weight:700; margin:22px 0 8px; }
+p + p { margin-top:14px; }
+ul { padding-left:30px; } li { margin:8px 0; } li::marker { color:var(--maroon); }
+.muted { color:var(--muted); }
+.small { font-size:23px; }
+b, strong { font-weight:700; }
+.question { background:var(--maroon); color:#fff; border-radius:24px; padding:28px 34px; font-size:33px; font-weight:700; line-height:1.25; letter-spacing:-.4px; }
+.question span { display:block; font-size:24px; font-weight:500; opacity:.85; margin-top:14px; letter-spacing:0; line-height:1.4; }
+table { width:100%; border-collapse:collapse; font-size:23px; }
+th { text-align:left; font-weight:700; color:var(--muted); font-size:20px; text-transform:uppercase; letter-spacing:1.2px;
+  border-bottom:2px solid var(--ink); padding:8px 10px; }
+td { padding:7px 8px; border-bottom:1.5px solid var(--rule); vertical-align:top; }
+td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+tr.hl td { background:#fbf3f0; font-weight:700; }
+.sw { display:inline-block; width:18px; height:18px; border-radius:4px; margin-right:10px; vertical-align:-2px; }
+.tiles { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.tile { background:var(--card); border-radius:24px; padding:22px 30px; border-top:8px solid var(--maroon); }
+.tile .big { font-size:70px; font-weight:900; letter-spacing:-3px; line-height:1; color:var(--maroon); }
+.tile .lbl { font-size:25px; font-weight:600; margin-top:10px; line-height:1.3; }
+.tile .lbl span { display:block; font-weight:400; color:var(--muted); font-size:21px; margin-top:2px; }
+.legend { display:flex; flex-wrap:wrap; gap:10px 26px; font-size:22px; font-weight:600; margin:4px 0 10px; }
+.legend i { display:inline-block; width:22px; height:22px; border-radius:5px; margin-right:9px; vertical-align:-4px; }
+.legend i.hatch { background:repeating-linear-gradient(45deg,#7d7d86 0 4px,#ececef 4px 10px); outline:2px solid #7d7d86; outline-offset:-2px; }
+.legend i.ring { background:none; border:4px solid #2f6db5; border-radius:50%; }
+.legend i.dot { border-radius:50%; }
+.legend i.solid { height:5px; width:40px; border-radius:2px; vertical-align:5px; }
+.legend i.dash { height:0; width:40px; border-top:5px dashed #a8302f; border-radius:0; vertical-align:5px; background:none; }
+.cap { font-size:22px; color:var(--muted); margin-top:10px; line-height:1.4; }
+.find { border-left:8px solid var(--maroon); padding:2px 0 2px 20px; margin-top:12px; font-size:26px; }
+.find b { color:var(--maroon); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+.gclab { display:grid; grid-template-columns:repeat(3,1fr); text-align:center; font-size:21px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+.fig img { width:100%; display:block; border-radius:12px; }
+.take { background:var(--ink); color:#fff; }
+.take h3 { color:#fff; } .take h3 .n { color:#ff9b8f; }
+.take ol { padding-left:44px; }
+.take li { margin:6px 0; font-size:27px; }
+.take li::marker { color:#ff9b8f; font-weight:800; }
+.take li b { color:#ffd6cf; }
+.refs { font-size:20px; color:var(--muted); line-height:1.4; }
+.refs li { margin:4px 0; }
+</style></head>
+<body>
+<header>
+  <div class="seal"><img src="logo_umass_seal.png" alt="University of Massachusetts seal"></div>
+  <div class="titles">
+    <h1>What Survives Compression?</h1>
+    <h2>Distilling a medical vision-language model into a lightweight CNN, using only unlabeled X-rays</h2>
+    <div class="authors">Chirag Aparadh · Gautham Mallipeddi · Mohak Subramanya Murthy <br><span>University of Massachusetts Amherst · COMPSCI 682, Fall 2026</span></div>
+  </div>
+  <div class="cics"><img src="logo_cics.png" alt="Manning College of Information and Computer Sciences"></div>
+</header>
+
+<main>
+<!-- ============ COLUMN 1 ============ -->
+<div class="col">
+  <section class="card">
+    <h3><span class="n">01</span>Motivation</h3>
+    <p>Medical vision-language models such as <b>CheXzero</b> can score a chest X-ray for <b>any finding you can write as a text prompt</b>, with no task-specific labels.</p>
+    <p>But the image encoder is large (87.8M params), too heavy for cheap hardware at the point of care.</p>
+  </section>
+  <div class="question">If we distill the teacher into a small CNN, which of its abilities survive?
+    <span>New findings · prompt wording · free-text retrieval · another hospital</span></div>
+  <section class="card grow">
+    <h3><span class="n">02</span>Method</h3>
+    <svg viewBox="0 0 820 670" width="100%" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Distillation setup">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b5b66"/></marker><clipPath id="xr"><rect x="10" y="255" width="170" height="170" rx="14"/></clipPath></defs>
+<image href="xray.png" x="10" y="255" width="170" height="170" clip-path="url(#xr)"/>
+<text x="95.0" y="452.0" font-size="22" fill="#1d1d22" text-anchor="middle" font-weight="600" >Chest X-ray</text>
+<text x="95.0" y="478.0" font-size="19" fill="#5b5b66" text-anchor="middle" font-weight="400" >NIH, no labels</text>
+<path d="M180,300 C205,300 200,105 225,105" stroke="#5b5b66" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<path d="M180,380 C205,380 200,585 225,585" stroke="#5b5b66" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<rect x="228" y="40" width="300" height="140" rx="16" fill="#2f6db5" stroke="#2f6db5" stroke-width="3"/><text x="248.0" y="82.0" font-size="26" fill="#ffffff" text-anchor="start" font-weight="700" >Teacher: CheXzero</text><text x="248.0" y="116.0" font-size="20" fill="#ffffff" text-anchor="start" font-weight="400" >CLIP ViT-B/32 · 87.8M</text><rect x="248" y="138" width="96" height="30" rx="15" fill="#ffffff33"/><text x="260.0" y="160.0" font-size="17" fill="#ffffff" text-anchor="start" font-weight="700" letter-spacing="1.5">FROZEN</text>
+<rect x="228" y="515" width="300" height="140" rx="16" fill="#a8302f" stroke="#a8302f" stroke-width="3"/><text x="248.0" y="557.0" font-size="26" fill="#ffffff" text-anchor="start" font-weight="700" >Student: ResNet-18</text><text x="248.0" y="591.0" font-size="20" fill="#ffffff" text-anchor="start" font-weight="400" >+ 512-d projection · 11.4M</text><rect x="248" y="613" width="108" height="30" rx="15" fill="#ffffff33"/><text x="260.0" y="635.0" font-size="17" fill="#ffffff" text-anchor="start" font-weight="700" letter-spacing="1.5">TRAINED</text>
+<line x1="528" y1="110" x2="572" y2="110" stroke="#5b5b66" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<rect x="588" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.95"/><rect x="612" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.55"/><rect x="636" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.8"/><rect x="660" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.35"/><rect x="684" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.7"/><rect x="708" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.5"/><rect x="732" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.9"/><rect x="756" y="90" width="20" height="40" rx="3" fill="#2f6db5" opacity="0.4"/><text x="684.0" y="164.0" font-size="22" fill="#1d1d22" text-anchor="middle" font-weight="600" >t ∈ ℝ⁵¹²</text>
+<line x1="528" y1="585" x2="572" y2="585" stroke="#5b5b66" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<rect x="588" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.95"/><rect x="612" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.55"/><rect x="636" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.8"/><rect x="660" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.35"/><rect x="684" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.7"/><rect x="708" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.5"/><rect x="732" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.9"/><rect x="756" y="565" width="20" height="40" rx="3" fill="#a8302f" opacity="0.4"/><text x="684.0" y="639.0" font-size="22" fill="#1d1d22" text-anchor="middle" font-weight="600" >s ∈ ℝ⁵¹²</text>
+<rect x="228" y="240" width="580" height="88" rx="16" fill="#fbf3f0" stroke="#a8302f" stroke-width="2.5"/>
+<text x="250.0" y="278.0" font-size="25" fill="#1d1d22" text-anchor="start" font-weight="700" >A · embedding matching</text>
+<text x="250.0" y="312.0" font-size="21" fill="#5b5b66" text-anchor="start" font-weight="400" >loss = 1 − cos(s, t)  ·  uses no findings at all</text>
+<rect x="228" y="348" width="580" height="118" rx="16" fill="#fcf6ea" stroke="#c48a10" stroke-width="2.5"/>
+<text x="250.0" y="386.0" font-size="25" fill="#1d1d22" text-anchor="start" font-weight="700" >B · score matching</text>
+<text x="250.0" y="420.0" font-size="21" fill="#5b5b66" text-anchor="start" font-weight="400" >KL between teacher and student softmax over</text>
+<text x="250.0" y="448.0" font-size="21" fill="#5b5b66" text-anchor="start" font-weight="400" >“{finding}” vs “no {finding}”, 10 seen findings</text>
+<line x1="684" y1="182" x2="684" y2="236" stroke="#5b5b66" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<line x1="760" y1="555" x2="760" y2="470" stroke="#5b5b66" stroke-width="3" fill="none" marker-end="url(#arr)"/>
+<line x1="760" y1="470" x2="760" y2="332" stroke="#5b5b66" stroke-width="3" marker-end="url(#arr)"/>
+</svg>
+    <p class="small" style="margin-top:2px">At test time the student is scored against cached CheXzero text embeddings, <b>exactly like the teacher</b>. All arms share the ResNet-18 backbone, data and schedule.</p>
+    <table style="margin-top:12px">
+      <tr><th>Arm</th><th>Trained with</th><th class="num">Labels?</th></tr>
+      <tr><td><span class="sw" style="background:#a8302f"></span><b>A</b></td><td>teacher embeddings</td><td class="num">none</td></tr>
+      <tr><td><span class="sw" style="background:#c48a10"></span><b>B</b></td><td>teacher finding scores</td><td class="num">none</td></tr>
+      <tr><td><span class="sw" style="background:#17998a"></span><b>A+B</b></td><td>both losses</td><td class="num">none</td></tr>
+      <tr><td><span class="sw" style="background:repeating-linear-gradient(45deg,#7d7d86 0 3px,#ececef 3px 7px)"></span><b>Supervised</b></td><td>BCE on 14 NIH labels, no text</td><td class="num">yes</td></tr>
+    </table>
+  </section>
+  <section class="card">
+    <h3><span class="n">03</span>Tests fixed before training</h3>
+    <ul class="small">
+      <li><b>4 held-out findings</b> B never trains on</li>
+      <li><b>5 withheld prompt paraphrases</b></li>
+      <li><b>IU-Xray</b> as an external hospital; NIH split by patient</li>
+    </ul>
+  </section>
+</div>
+
+<!-- ============ COLUMN 2 ============ -->
+<div class="col">
+  <div class="tiles">
+    <div class="tile"><div class="big">7.7×</div><div class="lbl">smaller image encoder<span>11.4M vs 87.8M params; 44 vs 335 MB</span></div></div>
+    <div class="tile"><div class="big">99.8%</div><div class="lbl">of teacher macro AUROC kept<span>arm A on NIH, mean of 3 seeds</span></div></div>
+    <div class="tile"><div class="big">~3.7×</div><div class="lbl">faster on CPU<span>batch 1; 3–4.5× across runs</span></div></div>
+    <div class="tile"><div class="big">0</div><div class="lbl">labels used to train<span>the students only see teacher outputs</span></div></div>
+  </div>
+  <section class="card grow">
+    <h3><span class="n">04</span>Embedding matching keeps the teacher</h3>
+    <div class="legend"><span><i style="background:#2f6db5"></i>Teacher (CheXzero)</span><span><i style="background:#a8302f"></i>A · embedding</span><span><i style="background:#c48a10"></i>B · score</span><span><i style="background:#17998a"></i>A+B</span><span><i class="hatch"></i>Supervised, best val epoch (uses labels)</span></div>
+    <svg viewBox="0 0 820 480" width="100%" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Macro AUROC by model and finding group">
+<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#ececef"/><line x1="0" y1="0" x2="0" y2="10" stroke="#7d7d86" stroke-width="4"/></pattern></defs>
+<line x1="78" x2="810" y1="392.0" y2="392.0" stroke="#e6e1da" stroke-width="2"/>
+<text x="66.0" y="400.0" font-size="22" fill="#5b5b66" text-anchor="end" font-weight="400" >0.5</text>
+<line x1="78" x2="810" y1="301.5" y2="301.5" stroke="#e6e1da" stroke-width="2"/>
+<text x="66.0" y="309.5" font-size="22" fill="#5b5b66" text-anchor="end" font-weight="400" >0.6</text>
+<line x1="78" x2="810" y1="211.0" y2="211.0" stroke="#e6e1da" stroke-width="2"/>
+<text x="66.0" y="219.0" font-size="22" fill="#5b5b66" text-anchor="end" font-weight="400" >0.7</text>
+<line x1="78" x2="810" y1="120.5" y2="120.5" stroke="#e6e1da" stroke-width="2"/>
+<text x="66.0" y="128.5" font-size="22" fill="#5b5b66" text-anchor="end" font-weight="400" >0.8</text>
+<line x1="78" x2="810" y1="30.0" y2="30.0" stroke="#e6e1da" stroke-width="2"/>
+<text x="66.0" y="38.0" font-size="22" fill="#5b5b66" text-anchor="end" font-weight="400" >0.9</text>
+<text x="66.0" y="426.0" font-size="18" fill="#5b5b66" text-anchor="end" font-weight="400" >chance</text>
+<path d="M102.0,392.0 V266.6 Q102.0,262.6 106.0,262.6 H134.0 Q138.0,262.6 138.0,266.6 V392.0 Z" fill="#2f6db5"/>
+<path d="M142.0,392.0 V268.4 Q142.0,264.4 146.0,264.4 H174.0 Q178.0,264.4 178.0,268.4 V392.0 Z" fill="#a8302f"/>
+<path d="M182.0,392.0 V267.5 Q182.0,263.5 186.0,263.5 H214.0 Q218.0,263.5 218.0,267.5 V392.0 Z" fill="#c48a10"/>
+<path d="M222.0,392.0 V267.5 Q222.0,263.5 226.0,263.5 H254.0 Q258.0,263.5 258.0,267.5 V392.0 Z" fill="#17998a"/>
+<path d="M262.0,392.0 V154.4 Q262.0,150.4 266.0,150.4 H294.0 Q298.0,150.4 298.0,154.4 V392.0 Z" fill="url(#hatch)" stroke="#7d7d86" stroke-width="2"/>
+<text x="200.0" y="432.0" font-size="24" fill="#1d1d22" text-anchor="middle" font-weight="600" >NIH seen (10)</text>
+<rect x="330.0" y="20" width="228.0" height="372" fill="#f6ece4" rx="10"/>
+<path d="M346.0,392.0 V234.0 Q346.0,230.0 350.0,230.0 H378.0 Q382.0,230.0 382.0,234.0 V392.0 Z" fill="#2f6db5"/>
+<text x="364.0" y="220.0" font-size="20" fill="#1d1d22" text-anchor="middle" font-weight="600" >.679</text>
+<path d="M386.0,392.0 V234.0 Q386.0,230.0 390.0,230.0 H418.0 Q422.0,230.0 422.0,234.0 V392.0 Z" fill="#a8302f"/>
+<path d="M426.0,392.0 V344.4 Q426.0,340.4 430.0,340.4 H458.0 Q462.0,340.4 462.0,344.4 V392.0 Z" fill="#c48a10"/>
+<text x="444.0" y="330.4" font-size="20" fill="#1d1d22" text-anchor="middle" font-weight="600" >.557</text>
+<path d="M466.0,392.0 V237.6 Q466.0,233.6 470.0,233.6 H498.0 Q502.0,233.6 502.0,237.6 V392.0 Z" fill="#17998a"/>
+<path d="M506.0,392.0 V80.2 Q506.0,76.2 510.0,76.2 H538.0 Q542.0,76.2 542.0,80.2 V392.0 Z" fill="url(#hatch)" stroke="#7d7d86" stroke-width="2"/>
+<text x="444.0" y="432.0" font-size="24" fill="#1d1d22" text-anchor="middle" font-weight="600" >NIH held-out (4)</text>
+<path d="M590.0,392.0 V96.4 Q590.0,92.4 594.0,92.4 H622.0 Q626.0,92.4 626.0,96.4 V392.0 Z" fill="#2f6db5"/>
+<path d="M630.0,392.0 V96.4 Q630.0,92.4 634.0,92.4 H662.0 Q666.0,92.4 666.0,96.4 V392.0 Z" fill="#a8302f"/>
+<path d="M670.0,392.0 V128.1 Q670.0,124.1 674.0,124.1 H702.0 Q706.0,124.1 706.0,128.1 V392.0 Z" fill="#c48a10"/>
+<path d="M710.0,392.0 V99.2 Q710.0,95.2 714.0,95.2 H742.0 Q746.0,95.2 746.0,99.2 V392.0 Z" fill="#17998a"/>
+<path d="M750.0,392.0 V110.9 Q750.0,106.9 754.0,106.9 H782.0 Q786.0,106.9 786.0,110.9 V392.0 Z" fill="url(#hatch)" stroke="#7d7d86" stroke-width="2"/>
+<text x="688.0" y="432.0" font-size="24" fill="#1d1d22" text-anchor="middle" font-weight="600" >IU-Xray external (12)</text>
+<line x1="78" x2="810" y1="392" y2="392" stroke="#5b5b66" stroke-width="2"/>
+<text x="444.0" y="464.0" font-size="20" fill="#a8302f" text-anchor="middle" font-weight="600" >B never trained on these 4 findings</text>
+</svg>
+    <p class="cap">Macro AUROC, NIH test (25.6k images) and IU-Xray. Mean of 3 seeds; seed std ≤ 0.01.</p>
+    <div class="find">A matches the teacher <b>on all three tests</b>, including the held-out findings and IU-Xray, a hospital it never saw. Adding B to A changes AUROC by at most 0.004.</div>
+  </section>
+  <section class="card">
+    <h3><span class="n">05</span>B learns only what it's taught</h3>
+    <div class="legend"><span><i class="ring"></i>Teacher</span><span><i class="dot" style="background:#a8302f"></i>A</span><span><i class="dot" style="background:#c48a10"></i>B (drop from teacher)</span></div>
+    <svg viewBox="0 0 820 256" width="100%" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Held-out findings AUROC, teacher vs A vs B">
+<line x1="257.8" x2="257.8" y1="10" y2="216" stroke="#e6e1da" stroke-width="2"/>
+<text x="257.8" y="246.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.5</text>
+<line x1="373.3" x2="373.3" y1="10" y2="216" stroke="#e6e1da" stroke-width="2"/>
+<text x="373.3" y="246.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.6</text>
+<line x1="488.9" x2="488.9" y1="10" y2="216" stroke="#e6e1da" stroke-width="2"/>
+<text x="488.9" y="246.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.7</text>
+<line x1="604.4" x2="604.4" y1="10" y2="216" stroke="#e6e1da" stroke-width="2"/>
+<text x="604.4" y="246.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.8</text>
+<line x1="720.0" x2="720.0" y1="10" y2="216" stroke="#e6e1da" stroke-width="2"/>
+<text x="720.0" y="246.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.9</text>
+<text x="180.0" y="54.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >Cardiomegaly</text>
+<line x1="356.0" x2="647.2" y1="46" y2="46" stroke="#c9c3bb" stroke-width="4"/>
+<circle cx="356.0" cy="46" r="11" fill="#c48a10" stroke="#ffffff" stroke-width="2"/>
+<circle cx="647.2" cy="46" r="15" fill="none" stroke="#2f6db5" stroke-width="4"/>
+<circle cx="654.1" cy="46" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/>
+<text x="680.1" y="53.0" font-size="21" fill="#1d1d22" text-anchor="start" font-weight="700" >−0.252</text>
+<text x="180.0" y="104.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >Pneumothorax</text>
+<line x1="416.1" x2="524.7" y1="96" y2="96" stroke="#c9c3bb" stroke-width="4"/>
+<circle cx="416.1" cy="96" r="11" fill="#c48a10" stroke="#ffffff" stroke-width="2"/>
+<circle cx="524.7" cy="96" r="15" fill="none" stroke="#2f6db5" stroke-width="4"/>
+<circle cx="522.4" cy="96" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/>
+<text x="550.7" y="103.0" font-size="21" fill="#1d1d22" text-anchor="start" font-weight="700" >−0.094</text>
+<text x="180.0" y="154.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >Emphysema</text>
+<line x1="234.7" x2="349.1" y1="146" y2="146" stroke="#c9c3bb" stroke-width="4"/>
+<circle cx="234.7" cy="146" r="11" fill="#c48a10" stroke="#ffffff" stroke-width="2"/>
+<circle cx="349.1" cy="146" r="15" fill="none" stroke="#2f6db5" stroke-width="4"/>
+<circle cx="349.1" cy="146" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/>
+<text x="375.1" y="153.0" font-size="21" fill="#1d1d22" text-anchor="start" font-weight="700" >−0.099</text>
+<text x="180.0" y="204.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >Mass</text>
+<line x1="314.4" x2="338.7" y1="196" y2="196" stroke="#c9c3bb" stroke-width="4"/>
+<circle cx="314.4" cy="196" r="11" fill="#c48a10" stroke="#ffffff" stroke-width="2"/>
+<circle cx="338.7" cy="196" r="15" fill="none" stroke="#2f6db5" stroke-width="4"/>
+<circle cx="331.7" cy="196" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/>
+<text x="364.7" y="203.0" font-size="21" fill="#1d1d22" text-anchor="start" font-weight="700" >−0.021</text>
+</svg>
+    <p class="cap" style="margin-top:0">NIH test, seed 0; labels = B minus teacher.</p>
+    <div class="find">B learns only the 10 findings in its loss: held-out macro AUROC falls from <b>0.679 → 0.557</b> (3-seed mean).</div>
+  </section>
+</div>
+
+<!-- ============ COLUMN 3 ============ -->
+<div class="col">
+  <section class="card">
+    <h3><span class="n">06</span>Free-text retrieval survives, too</h3>
+    <p class="small">Rank 2,901 distinct IU-Xray reports for each of 3,703 images; is the image's own report in the top 10? Recall@10, mean of 3 seeds:</p>
+    <svg viewBox="0 0 820 330" width="100%" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Image to report retrieval recall at 10">
+<line x1="190.0" x2="190.0" y1="20" y2="290" stroke="#e6e1da" stroke-width="2"/>
+<text x="190.0" y="320.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.00</text>
+<line x1="296.0" x2="296.0" y1="20" y2="290" stroke="#e6e1da" stroke-width="2"/>
+<text x="296.0" y="320.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.01</text>
+<line x1="402.0" x2="402.0" y1="20" y2="290" stroke="#e6e1da" stroke-width="2"/>
+<text x="402.0" y="320.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.02</text>
+<line x1="508.0" x2="508.0" y1="20" y2="290" stroke="#e6e1da" stroke-width="2"/>
+<text x="508.0" y="320.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.03</text>
+<line x1="614.0" x2="614.0" y1="20" y2="290" stroke="#e6e1da" stroke-width="2"/>
+<text x="614.0" y="320.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.04</text>
+<line x1="720.0" x2="720.0" y1="20" y2="290" stroke="#e6e1da" stroke-width="2"/>
+<text x="720.0" y="320.0" font-size="20" fill="#5b5b66" text-anchor="middle" font-weight="400" >0.05</text>
+<text x="174.0" y="55.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >Teacher</text>
+<path d="M190.0,28.0 H641.8 Q645.8,28.0 645.8,32.0 V62.0 Q645.8,66.0 641.8,66.0 H190.0 Z" fill="#2f6db5"/>
+<text x="657.8" y="55.0" font-size="22" fill="#1d1d22" text-anchor="start" font-weight="600" >.043</text>
+<text x="174.0" y="107.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >A</text>
+<path d="M190.0,80.0 H663.0 Q667.0,80.0 667.0,84.0 V114.0 Q667.0,118.0 663.0,118.0 H190.0 Z" fill="#a8302f"/>
+<text x="679.0" y="107.0" font-size="22" fill="#1d1d22" text-anchor="start" font-weight="600" >.045</text>
+<text x="174.0" y="159.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >A+B</text>
+<path d="M190.0,132.0 H673.6 Q677.6,132.0 677.6,136.0 V166.0 Q677.6,170.0 673.6,170.0 H190.0 Z" fill="#17998a"/>
+<text x="689.6" y="159.0" font-size="22" fill="#1d1d22" text-anchor="start" font-weight="600" >.046</text>
+<text x="174.0" y="211.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >B</text>
+<path d="M190.0,184.0 H270.8 Q274.8,184.0 274.8,188.0 V218.0 Q274.8,222.0 270.8,222.0 H190.0 Z" fill="#c48a10"/>
+<text x="286.8" y="211.0" font-size="22" fill="#1d1d22" text-anchor="start" font-weight="600" >.008</text>
+<text x="174.0" y="263.0" font-size="24" fill="#1d1d22" text-anchor="end" font-weight="600" >Chance</text>
+<path d="M190.0,236.0 H217.8 Q221.8,236.0 221.8,240.0 V270.0 Q221.8,274.0 217.8,274.0 H190.0 Z" fill="#b9b9c0"/>
+<text x="233.8" y="263.0" font-size="22" fill="#1d1d22" text-anchor="start" font-weight="600" >.003</text>
+<line x1="190" x2="190" y1="20" y2="290" stroke="#5b5b66" stroke-width="2"/>
+</svg>
+    <div class="find">A is level with the teacher. B falls to about 2× chance. Recall is low for every model, the teacher included; what matters is student vs teacher. The supervised CNN has no text space, so <b>it cannot do this at all</b>.</div>
+  </section>
+  <section class="card">
+    <h3><span class="n">07</span>How far can we compress?</h3>
+    <p class="small">Arm A, seed 0. Share of the teacher's macro AUROC that the student keeps.</p>
+    <div class="legend" style="margin-top:12px"><span><i class="solid" style="background:#a8302f"></i>NIH, all 14 findings</span><span><i class="dash"></i>NIH, 4 held-out findings</span></div>
+    <div class="two"><svg viewBox="0 0 400 380" width="100%" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Student size (params)">
+<text x="64.0" y="26.0" font-size="24" fill="#1d1d22" text-anchor="start" font-weight="700" >Student size (params)</text>
+<line x1="64" x2="380" y1="310.0" y2="310.0" stroke="#e6e1da" stroke-width="2"/>
+<text x="54.0" y="317.0" font-size="20" fill="#5b5b66" text-anchor="end" font-weight="400" >90%</text>
+<line x1="64" x2="380" y1="194.5" y2="194.5" stroke="#e6e1da" stroke-width="2"/>
+<text x="54.0" y="201.5" font-size="20" fill="#5b5b66" text-anchor="end" font-weight="400" >95%</text>
+<line x1="64" x2="380" y1="79.1" y2="79.1" stroke="#5b5b66" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="54.0" y="86.1" font-size="20" fill="#5b5b66" text-anchor="end" font-weight="400" >100%</text>
+<text x="84.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >1.2M</text>
+<text x="176.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >3.5M</text>
+<text x="268.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >11.4M</text>
+<text x="360.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >21.5M</text>
+<polyline points="84.0,111.4 176.0,88.3 268.0,81.4 360.0,81.4" fill="none" stroke="#a8302f" stroke-width="4"/><circle cx="84.0" cy="111.4" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/><circle cx="176.0" cy="88.3" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/><circle cx="268.0" cy="81.4" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/><circle cx="360.0" cy="81.4" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/>
+<polyline points="84.0,109.1 176.0,86.0 268.0,81.4 360.0,74.5" fill="none" stroke="#a8302f" stroke-width="4" stroke-dasharray="10 7"/><rect x="76.0" y="101.1" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/><rect x="168.0" y="78.0" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/><rect x="260.0" y="73.4" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/><rect x="352.0" y="66.5" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/>
+</svg><svg viewBox="0 0 400 380" width="100%" font-family="Inter, Helvetica, Arial, sans-serif" role="img" aria-label="Unlabeled training images">
+<text x="64.0" y="26.0" font-size="24" fill="#1d1d22" text-anchor="start" font-weight="700" >Unlabeled training images</text>
+<line x1="64" x2="380" y1="310.0" y2="310.0" stroke="#e6e1da" stroke-width="2"/>
+<text x="54.0" y="317.0" font-size="20" fill="#5b5b66" text-anchor="end" font-weight="400" >90%</text>
+<line x1="64" x2="380" y1="194.5" y2="194.5" stroke="#e6e1da" stroke-width="2"/>
+<text x="54.0" y="201.5" font-size="20" fill="#5b5b66" text-anchor="end" font-weight="400" >95%</text>
+<line x1="64" x2="380" y1="79.1" y2="79.1" stroke="#5b5b66" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="54.0" y="86.1" font-size="20" fill="#5b5b66" text-anchor="end" font-weight="400" >100%</text>
+<text x="84.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >1k</text>
+<text x="176.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >5k</text>
+<text x="268.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >20k</text>
+<text x="360.0" y="344.0" font-size="21" fill="#1d1d22" text-anchor="middle" font-weight="600" >78k</text>
+<polyline points="84.0,189.9 176.0,113.7 268.0,86.0 360.0,81.4" fill="none" stroke="#a8302f" stroke-width="4"/><circle cx="84.0" cy="189.9" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/><circle cx="176.0" cy="113.7" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/><circle cx="268.0" cy="86.0" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/><circle cx="360.0" cy="81.4" r="8" fill="#a8302f" stroke="#ffffff" stroke-width="2"/>
+<polyline points="84.0,268.4 176.0,120.7 268.0,83.7 360.0,81.4" fill="none" stroke="#a8302f" stroke-width="4" stroke-dasharray="10 7"/><rect x="76.0" y="260.4" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/><rect x="168.0" y="112.7" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/><rect x="260.0" y="75.7" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/><rect x="352.0" y="73.4" width="16" height="16" fill="#ffffff" stroke="#a8302f" stroke-width="4"/>
+<text x="102.0" y="294.4" font-size="22" fill="#1d1d22" text-anchor="start" font-weight="700" >92%</text>
+</svg></div>
+    <div class="find">A <b>1.2M-param MobileNetV3-Small</b> keeps ~99% of the teacher. 20k unlabeled images are as good as 78k; with only 1k images, held-out findings drop to 92%.</div>
+  </section>
+  <section class="card grow">
+    <h3><span class="n">08</span>Cost of each model</h3>
+    <table>
+      <tr><th>Image encoder</th><th class="num">Params</th><th class="num">Size</th><th class="num">CPU ms</th><th class="num">AUROC kept</th></tr>
+      <tr><td>Teacher ViT-B/32</td><td class="num">87.8M</td><td class="num">335 MB</td><td class="num">43.4</td><td class="num">100%</td></tr>
+      <tr><td>ResNet-34</td><td class="num">21.5M</td><td class="num">82 MB</td><td class="num">18.2</td><td class="num">99.9%</td></tr>
+      <tr class="hl"><td>ResNet-18 (main)</td><td class="num">11.4M</td><td class="num">44 MB</td><td class="num">11.7</td><td class="num">99.9%</td></tr>
+      <tr><td>MobileNetV3-L</td><td class="num">3.5M</td><td class="num">13 MB</td><td class="num">7.9</td><td class="num">99.6%</td></tr>
+      <tr><td>MobileNetV3-S</td><td class="num">1.2M</td><td class="num">5 MB</td><td class="num">4.0</td><td class="num">98.6%</td></tr>
+    </table>
+    <p class="cap">fp32, CPU latency per image at batch 1 on a laptop. AUROC kept = NIH macro AUROC relative to the teacher, arm A, seed 0.</p>
+  </section>
+</div>
+
+<!-- ============ COLUMN 4 ============ -->
+<div class="col">
+  <section class="card">
+    <h3><span class="n">09</span>Where A disagrees, it looks elsewhere</h3>
+    <div class="gclab"><span>X-ray</span><span>Teacher Grad-CAM</span><span>Student A Grad-CAM</span></div><div class="fig"><img src="gradcam_top2.png" alt="Grad-CAM for teacher and student A on two infiltration cases"></div>
+    <div class="find" style="font-size:26px">Infiltration cases where A disagrees most (teacher 96th / 88th percentile, A 58th / 50th). A's maps are broader and partly elsewhere: mean cosine <b>0.98</b> ≠ same evidence on every image.</div>
+  </section>
+  <section class="card">
+    <h3><span class="n">10</span>Prompt wording: like the teacher</h3>
+    <p class="small">Across the 5 withheld paraphrases (seed 0), mean macro AUROC is <b>0.643 for A</b> vs <b>0.644 for the teacher</b>. A inherits the teacher's sensitivity to wording too: both drop to ~0.61 on “… is present / absent”.</p>
+  </section>
+  <section class="card take grow">
+    <h3><span class="n">→</span>Takeaways</h3>
+    <ol>
+      <li><b>Match the embedding, not the scores.</b> Embedding matching keeps every ability we tested. Score matching keeps only the findings in its loss.</li>
+      <li>A <b>7.7–72× smaller</b> CNN keeps ~99% of a medical VLM's zero-shot AUROC, <b>without a single label</b>.</li>
+      <li>Labels still help: an early-stopped supervised CNN beats the teacher on NIH (0.790 vs 0.653), but is <b>fixed to 14 findings</b>.</li>
+    </ol>
+  </section>
+  <section class="card">
+    <h3 style="font-size:30px">Limits &amp; references</h3>
+    <p class="small muted">One teacher checkpoint; NIH labels are mined from reports by text processing; size and data sweeps use one seed. Teacher: 0.701 on NIH val, 0.653 on test. Research only, not for clinical use.</p>
+    <ol class="refs" style="margin-top:12px; padding-left:28px">
+      <li>Tiu et al. Expert-level detection of pathologies from unannotated chest X-ray images via self-supervised learning (CheXzero). <i>Nat. Biomed. Eng.</i>, 2022.</li>
+      <li>Wang et al. ChestX-ray8. <i>CVPR</i>, 2017.</li>
+      <li>Demner-Fushman et al. Preparing a collection of radiology examinations for distribution and retrieval (IU-Xray). <i>JAMIA</i>, 2016.</li>
+      <li>Hinton, Vinyals, Dean. Distilling the knowledge in a neural network. 2015.</li>
+    </ol>
+  </section>
+</div>
+</main>
+</body></html>

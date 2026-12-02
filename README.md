@@ -24,7 +24,7 @@ Macro AUROC (0.5 is chance), mean over 3 training seeds. Confidence intervals, p
 - **Score matching keeps only the findings it trained on.** It falls to 0.557 on the held-out ones.
 - **Adding score matching to embedding matching changes little**: at most 0.004.
 - **The supervised model is better on NIH and only slightly worse on IU-Xray once stopped early** (0.815 vs 0.831). Most of its IU-Xray gap at the last epoch is overfitting. It uses the NIH labels; the distilled students never do.
-- **Embedding matching also keeps free-text retrieval.** Matching IU-Xray images to their own reports, A is level with the teacher (R@10 0.045 vs 0.043), while B falls almost to chance (0.008, chance 0.003). The supervised model has no text space, so it cannot do this at all. See RESULTS.md section 11.
+- **Embedding matching also keeps free-text retrieval.** Matching IU-Xray images to their own reports, A is level with the teacher (R@10 0.045 vs 0.043), while B falls to about 2x chance (0.008, chance 0.003). The supervised model has no text space, so it cannot do this at all. See RESULTS.md section 11.
 - **A much smaller student still works, but fewer images hurt.** A 1.2M-parameter MobileNetV3-Small keeps about 99% of the teacher's macro AUROC. 20k unlabeled images are as good as all 78k; with 1k the student keeps 92% on held-out findings. Arm A, seed 0; see RESULTS.md section 13.
 
 ![Compression curves: student size and number of unlabeled images, arm A, seed 0](results/figures/sweep_s0.png)
